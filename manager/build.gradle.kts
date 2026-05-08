@@ -1,0 +1,124 @@
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.rikka.tools.refine)
+    id("kotlin-parcelize")
+}
+
+android {
+    namespace = "frb.xylo.manager"
+
+    defaultConfig {
+        applicationId = "frb.xylo.manager"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
+            // strip eruda from debug builds too — it's loaded conditionally at runtime
+            buildConfigField("Boolean", "INCLUDE_ERUDA", "true")
+        }
+        release {
+            buildConfigField("Boolean", "INCLUDE_ERUDA", "false")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += "**"
+        }
+    }
+
+    applicationVariants.all {
+        val ts = LocalDateTime.now()
+            .format(DateTimeFormatter.ofPattern("yyMMddHHmm"))
+        outputs.all {
+            val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            outputImpl.outputFileName = "XyloManager_v${versionName}_${versionCode}-${buildType.name}_$ts.apk"
+
+            val outDir = File(rootDir, "out")
+            val mappingPath = File(outDir, "mapping").absolutePath
+
+            assembleProvider.get().doLast {
+                // copy mapping.txt kalau minify aktif
+                if (buildType.isMinifyEnabled) {
+                    copy {
+                        from(mappingFileProvider.get())
+                        into(mappingPath)
+                        rename {
+                            "manager-v${versionName}.txt"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+        compose = true
+    }
+}
+
+dependencies {
+
+    implementation(platform(libs.compose.bom))
+    androidTestImplementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.extended)
+    implementation(libs.compose.destinations.core)
+    ksp(libs.compose.destinations.ksp)
+    implementation(libs.colorpicker.compose)
+
+    implementation(libs.compose.coil)
+    implementation(libs.appiconloader.coil)
+
+    implementation(libs.androidx.webkit)
+    implementation(libs.androidx.core.ktx)
+
+    implementation(libs.rikka.compatibility)
+    implementation(libs.rikka.parcelablelist)
+    implementation(libs.rikka.hidden.compat)
+    compileOnly(libs.rikka.hidden.stub)
+
+    implementation(libs.topjohnwu.libsu.core)
+    implementation(libs.topjohnwu.libsu.io)
+
+    implementation(libs.gson)
+    implementation(libs.markdown)
+    implementation(project(":server"))
+
+    implementation(project(":aidl"))
+    implementation(project(":api"))
+    implementation(project(":adb"))
+    implementation(project(":shared"))
+    implementation(project(":provider"))
+    implementation(project(":server-shared"))
+    implementation(project(":axerish"))
+    implementation(libs.sdp.android)
+    implementation(libs.material)
+    implementation(libs.mmrl.ui)
+    implementation(libs.hiddenapibypass)
+    implementation(libs.ansi.library)
+    implementation(libs.ansi.library.ktx)
+
+    implementation(libs.sheet.compose.dialogs.core)
+    implementation(libs.sheet.compose.dialogs.list)
+    implementation(libs.sheet.compose.dialogs.input)
+}

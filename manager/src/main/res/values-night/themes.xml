@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.XyloManager" parent="android:Theme.Material.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/orange</item>
+    </style>
+
+    <style name="Theme.XyloManager.WebUI" parent="Theme.XyloManager" />
+</resources>
